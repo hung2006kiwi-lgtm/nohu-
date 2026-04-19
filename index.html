@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI CÔNG NGHỆ SOI LÁ BÀI - MATRIX 3D</title>
+
+    <style>
+        body {
+            margin: 0; padding: 15px; text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            color: #00ff00; background: radial-gradient(circle at center, #001a00 0%, #000000 80%);
+            overflow: hidden; height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        /* --- THÔNG BÁO CUSTOM (ĐÃ KHỬ CHỮ "TRANG NÀY NÓI") --- */
+        #custom-alert {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 10, 0, 0.98);
+            border: 2px solid #00ff00;
+            padding: 25px; z-index: 9999;
+            width: 300px; box-shadow: 0 0 30px #00ff00;
+            border-radius: 10px;
+        }
+        #custom-alert p { margin-bottom: 20px; font-weight: bold; font-size: 16px; color: #00ff00; }
+        #custom-alert button {
+            background: #00ff00; color: #000; border: none;
+            padding: 10px 25px; cursor: pointer; font-weight: bold; 
+            text-transform: uppercase; border-radius: 3px;
+        }
+
+        /* --- GIAO DIỆN CHÍNH --- */
+        #card-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+        
+        body::before {
+            content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0,255,0,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,0,0.05) 1px, transparent 1px);
+            background-size: 40px 40px; animation: moveGrid 15s linear infinite; z-index: -1;
+        }
+        @keyframes moveGrid { from { background-position: 0 0; } to { background-position: 40px 40px; } }
+
+        .box-cung {
+            border: 1px solid #00ff00; padding: 20px; margin-bottom: 25px;
+            background: rgba(0, 0, 0, 0.85); box-shadow: 0 0 20px #00ff00;
+            width: 90%; max-width: 400px;
+        }
+
+        .btn {
+            width: 100%; padding: 18px; margin: 12px 0;
+            font-weight: bold; cursor: pointer; border-radius: 5px; border: none;
+            text-transform: uppercase; transition: 0.2s; font-size: 15px;
+        }
+        .btn-active { background: linear-gradient(90deg, #00ff00, #00cc00); color: #000; box-shadow: 0 0 15px rgba(0,255,0,0.5); }
+        .btn-line { background: transparent; color: #00ff00; border: 1px solid #00ff00; }
+
+        .form-nhap { display: none; padding: 25px; border: 1px solid #00ff00; background: rgba(0,0,0,0.95); box-shadow: 0 0 20px #00ff00; width: 90%; max-width: 380px; }
+        input { width: 100%; padding: 14px; margin: 10px 0; background: #000; color: #00ff00; border: 1px solid #004400; box-sizing: border-box; outline: none; }
+
+        #sanh-ai { display: none; padding: 40px 10px; border: 2px double #00ff00; background: rgba(0,0,0,0.9); width: 95%; max-width: 500px; }
+        .typing { overflow: hidden; white-space: nowrap; border-right: 2px solid #00ff00; width: 0; margin: 20px auto; animation: typing 3s steps(30, end) forwards; }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+    </style>
+</head>
+<body>
+
+<canvas id="card-canvas"></canvas>
+
+<div id="custom-alert">
+    <p id="alert-msg"></p>
+    <button onclick="closeAlert()">XÁC NHẬN</button>
+</div>
+
+<div class="box-cung">
+    <div style="font-size: 22px; font-weight: bold; text-shadow: 0 0 10px #00ff00; letter-spacing: 2px;">AI CÔNG NGHỆ SOI LÁ BÀI</div>
+    <div style="font-size: 10px; opacity: 0.7; margin-top: 5px;">HỆ THỐNG LƯU TRỮ DỮ LIỆU 11.0</div>
+</div>
+
+<div id="chon-chuc-nang" style="width: 90%; max-width: 400px;">
+    <p style="color:#fff; letter-spacing: 3px; font-size: 13px;">TRUY CẬP HỆ THỐNG</p>
+    <button class="btn btn-active" onclick="mo('reg')">ĐĂNG KÝ HỆ THỐNG</button>
+    <button class="btn btn-line" onclick="mo('log')">ĐĂNG NHẬP TRUY CẬP</button>
+</div>
+
+<div id="vung-form" class="form-nhap">
+    <h2 id="tieu-de" style="margin-top: 0;">XÁC THỰC</h2>
+    <input type="text" id="user" placeholder="ID TÀI KHOẢN">
+    <div id="o-dang-ky">
+        <input type="tel" id="sdt" placeholder="SỐ ĐIỆN THOẠI">
+        <input type="password" id="pass_confirm" placeholder="XÁC NHẬN MẬT KHẨU">
+    </div>
+    <input type="password" id="pass1" placeholder="MẬT KHẨU TRUY CẬP">
+    <button class="btn btn-active" onclick="xuly()">XÁC NHẬN & LƯU</button>
+    <p onclick="location.reload()" style="font-size: 11px; cursor: pointer; color: #ff4d4d; margin-top: 15px;">[ HỦY THAO TÁC ]</p>
+</div>
+
+<div id="sanh-ai">
+    <div style="color:#fff; font-size:14px">TRẠNG THÁI: <span id="ten-khach" style="color:#00ff00; font-weight: bold;">...</span></div>
+    <p class="typing">ĐANG ĐỒNG BỘ DỮ LIỆU VỚI SERVER...</p>
+    <button class="btn btn-active" style="font-size: 18px;" onclick="window.location.href='https://gg8843.com/?id=339708744'">VÀO SẢNH AI</button>
+    <button class="btn btn-line" onclick="location.reload()">ĐĂNG XUẤT</button>
+</div>
+
+<script>
+    // Hàm hiển thị thông báo
+    function showAlert(text) {
+        document.getElementById('alert-msg').innerText = text;
+        document.getElementById('custom-alert').style.display = 'block';
+    }
+    function closeAlert() {
+        document.getElementById('custom-alert').style.display = 'none';
+    }
+
+    var mode = 'reg';
+    function mo(loai) {
+        mode = loai;
+        document.getElementById('chon-chuc-nang').style.display = 'none';
+        document.getElementById('vung-form').style.display = 'block';
+        document.getElementById('tieu-de').innerText = (loai == 'log') ? "ĐĂNG NHẬP" : "ĐĂNG KÝ";
+        document.getElementById('o-dang-ky').style.display = (loai == 'log') ? "none" : "block";
+    }
+
+    function xuly() {
+        var u = document.getElementById('user').value.trim();
+        var p = document.getElementById('pass1').value.trim();
+        
+        if(u === "" || p === "") {
+            showAlert("Vui lòng nhập đầy đủ thông tin!");
+            return;
+        }
+
+        if(mode === 'reg') {
+            if(localStorage.getItem('user_ai_pro_' + u)) {
+                showAlert("ID này đã tồn tại!");
+                return;
+            }
+            localStorage.setItem('user_ai_pro_' + u, p);
+            showAlert("ĐĂNG KÝ THÀNH CÔNG!");
+            mo('log');
+        } else {
+            var savedPass = localStorage.getItem('user_ai_pro_' + u);
+            if(savedPass && savedPass === p) {
+                document.getElementById('vung-form').style.display = 'none';
+                document.getElementById('sanh-ai').style.display = 'block';
+                document.getElementById('ten-khach').innerText = u.toUpperCase() + " [LIVE]";
+            } else {
+                showAlert("SAI TÀI KHOẢN HOẶC MẬT KHẨU!");
+            }
+        }
+    }
+
+    // --- HIỆU ỨNG LÁ BÀI TÂY ĐÃ QUAY TRỞ LẠI ---
+    const canvas = document.getElementById('card-canvas'), ctx = canvas.getContext('2d');
+    let width, height, cards = [];
+    const suits = ['♠', '♣', '♥', '♦'], ranks = ['A', 'K', 'Q', 'J', '10', '9'];
+
+    function init() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        cards = [];
+        for (let i = 0; i < 20; i++) { cards.push(new Card()); }
+    }
+
+    class Card {
+        constructor() { this.reset(); this.y = Math.random() * height; }
+        reset() {
+            this.x = Math.random() * width; this.y = -120;
+            this.speed = 1.5 + Math.random() * 2;
+            this.rot = Math.random() * Math.PI * 2;
+            this.rotSpeed = (Math.random() - 0.5) * 0.03;
+            this.suit = suits[Math.floor(Math.random() * 4)];
+            this.rank = ranks[Math.floor(Math.random() * 6)];
+            this.color = (this.suit === '♥' || this.suit === '♦') ? '#ff4d4d' : '#000000';
+            this.opacity = 0.15 + Math.random() * 0.25;
+            this.scale = 0.6 + Math.random() * 0.3;
+        }
+        update() { this.y += this.speed; this.rot += this.rotSpeed; if (this.y > height + 120) this.reset(); }
+        draw() {
+            ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rot); ctx.scale(this.scale, this.scale); ctx.globalAlpha = this.opacity;
+            // Vẽ thân bài
+            ctx.fillStyle = "white";
+            this.roundRect(-30, -45, 60, 90, 5);
+            // Vẽ chữ và chất bài
+            ctx.fillStyle = this.color; ctx.font = "bold 20px Arial"; ctx.fillText(this.rank, -24, -15);
+            ctx.font = "26px Arial"; ctx.fillText(this.suit, -12, 18);
+            ctx.restore();
+        }
+        roundRect(x, y, w, h, r) {
+            ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); ctx.fill();
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+        cards.forEach(card => { card.update(); card.draw(); });
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', init);
+    init(); animate();
+</script>
+</body>
+</html>
